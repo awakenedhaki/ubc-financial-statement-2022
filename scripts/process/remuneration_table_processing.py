@@ -169,16 +169,17 @@ def process_table(table: pd.DataFrame) -> pd.DataFrame:
         type_casted_df, column="name", delim=", "
     )
 
-    return type_casted_df
+    return type_casted_df.reset_index(drop="index")
 
 
 if __name__ == "__main__":
     raw_remunerations_table = pd.read_csv(INPUT)
     processed_remunerations_table = process_table(raw_remunerations_table)
 
-    processed_remunerations_table["id"] = pd.Series(
-        data=[uuid4() for _ in range(processed_remunerations_table.shape[0])]
-    )
+    unique_identifiers = pd.Series(data=[
+        uuid4() for _ in range(processed_remunerations_table.shape[0])
+    ])
+    processed_remunerations_table["id"] = unique_identifiers
 
     column_order = ["id", "name", "given_name", "surname", "remuneration", "expenses"]
     processed_remunerations_table = processed_remunerations_table[column_order]
