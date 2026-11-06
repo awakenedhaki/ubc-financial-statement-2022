@@ -1,5 +1,12 @@
 # Misc.
-/data/
+/data/*
+!/data/manual/
+!/data/reference/
+.venv/
+.DS_Store
+.pytest_cache/
+.ruff_cache/
+__pycache__/
 *.log
 
 # History files

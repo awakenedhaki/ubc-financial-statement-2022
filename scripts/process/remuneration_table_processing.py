@@ -2,8 +2,9 @@
 import numpy as np
 import pandas as pd
 
-from uuid import uuid4
 from pathlib import Path
+
+from identifiers import deterministic_ids
 
 
 # Constants
@@ -24,7 +25,7 @@ def clean_column_names(df: pd.DataFrame) -> pd.DataFrame:
     Returns:
         pd.DataFrame: A new DataFrame with cleaned column names.
     """
-    df.columns = df.columns.str.replace(pat="\W", repl="", regex=True).str.casefold()
+    df.columns = df.columns.str.replace(pat=r"\W", repl="", regex=True).str.casefold()
     return df
 
 
@@ -74,7 +75,7 @@ def match_orphaned_names(df: pd.DataFrame, column: str) -> pd.DataFrame:
         pd.DataFrame: The DataFrame with matched names.
     """
     adopted_names_df = df.copy()
-    is_orphaned_names = search_empty_rows(df.drop(columns=column, axis=1))
+    is_orphaned_names = search_empty_rows(df.drop(columns=column))
     adopted_names_df = adopted_names_df[~is_orphaned_names]
 
     orphan_location = np.flatnonzero(is_orphaned_names)
@@ -176,10 +177,9 @@ if __name__ == "__main__":
     raw_remunerations_table = pd.read_csv(INPUT)
     processed_remunerations_table = process_table(raw_remunerations_table)
 
-    unique_identifiers = pd.Series(data=[
-        uuid4() for _ in range(processed_remunerations_table.shape[0])
-    ])
-    processed_remunerations_table["id"] = unique_identifiers
+    processed_remunerations_table["id"] = deterministic_ids(
+        processed_remunerations_table, ["name", "remuneration", "expenses"]
+    )
 
     column_order = ["id", "name", "given_name", "surname", "remuneration", "expenses"]
     processed_remunerations_table = processed_remunerations_table[column_order]

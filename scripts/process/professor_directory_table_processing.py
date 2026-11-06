@@ -1,8 +1,9 @@
 # Loading Library
-import re
 import pandas as pd
 
 from pathlib import Path
+
+from identifiers import deterministic_ids
 
 # Constants
 DATA = Path(__file__).parents[2] / "data"
@@ -86,6 +87,7 @@ def process_names(df: pd.DataFrame) -> pd.DataFrame:
     Returns:
         pd.DataFrame: The DataFrame with processed 'name' column.
     """
+    df["raw_name"] = df["name"].str.strip()
     df.loc[df["name"].str.contains(","), "name"] = df[df["name"].str.contains(",")][
         "name"
     ].apply(reorder_names)
@@ -95,9 +97,9 @@ def process_names(df: pd.DataFrame) -> pd.DataFrame:
 
 
 if __name__ == "__main__":
-    # Load data
-    data = pd.read_html(INPUT)[0]
-    
+    # Load data (the HTML has no charset declaration, so force UTF-8)
+    data = pd.read_html(INPUT, encoding="utf-8")[0]
+
     # Cleaning column names
     cleaned_data = clean_column_names(data)
 
@@ -106,6 +108,11 @@ if __name__ == "__main__":
 
     # Process names
     cleaned_data = process_names(cleaned_data)
+
+    # Assign identifiers that are stable across runs
+    cleaned_data.insert(
+        0, "directory_id", deterministic_ids(cleaned_data, ["raw_name", "title", "department"])
+    )
 
     # Save the cleaned data to a CSV file
     cleaned_data.to_csv(OUTPUT, index=False)

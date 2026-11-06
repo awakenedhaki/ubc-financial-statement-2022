@@ -5,9 +5,9 @@ Platform: aarch64-apple-darwin20 (64-bit)
 | Python         | 3.9.13        | Data wrangling and web scraping  | https://docs.python.org/release/3.9.13/                |
 | R              | 4.3.1         | Data wrangling and visualization | https://docs.posit.co/resources/snippets/r-versions/   |
 | click          | 8.1.3         | Command line interface builder   | https://click.palletsprojects.com/en/8.1.x/            |
-| pandas         | 2.0.3         | Data wrangling                   | https://pandas.pydata.org/docs/index.html              |
-| playwright     | 1.36          | Web automation                   | https://playwright.dev/python/docs/intro               |
-| beautifulsoup4 | 4.12.2        | HTML parsing                     | https://www.crummy.com/software/BeautifulSoup/bs4/doc/ |
+| pandas         | 3.1.1         | Data wrangling                   | https://pandas.pydata.org/docs/index.html              |
+| rapidfuzz      | 3.14.6        | Fuzzy string matching            | https://rapidfuzz.github.io/RapidFuzz/                 |
+| ftfy           | 6.3.1         | Mojibake repair                  | https://ftfy.readthedocs.io/                           |
 | pdftools       | 3.3.3         | Text extraction                  | https://docs.ropensci.org/pdftools/                    |
 | poppler        | 22.02.0       | Text extraction                  | https://gitlab.freedesktop.org/poppler/poppler         |
 | janitor        | 2.2.0         | Data cleaning                    | https://sfirke.github.io/janitor/index.html            |
