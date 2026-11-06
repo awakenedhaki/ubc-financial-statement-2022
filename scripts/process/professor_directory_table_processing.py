@@ -55,19 +55,6 @@ def reorder_names(string: str) -> str:
     return name
 
 
-def remove_degrees_from_name(string: str) -> str:
-    """
-    Remove degrees (e.g., 'Dr.' or 'PhD') from a name.
-
-    Args:
-        string (str): Input name with degrees.
-
-    Returns:
-        str: Name with degrees removed.
-    """
-    return re.sub(string=string, pattern="(Dr\.?)|((, )?PhD)", repl="")
-
-
 def extract_name_title_department(df: pd.DataFrame) -> pd.DataFrame:
     """
     Extract name, title, and department from a DataFrame.
@@ -102,10 +89,6 @@ def process_names(df: pd.DataFrame) -> pd.DataFrame:
     df.loc[df["name"].str.contains(","), "name"] = df[df["name"].str.contains(",")][
         "name"
     ].apply(reorder_names)
-
-    df.loc[df["name"].str.match("(Dr|PhD)"), "name"] = df[
-        df["name"].str.match("(Dr|PhD)")
-    ]["name"].apply(remove_degrees_from_name)
 
     df["name"] = df["name"].str.strip()
     return df

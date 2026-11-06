@@ -16,8 +16,7 @@ OUTPUT = DATA / "tmp" / "raw_remunerations.csv"
 
 # Helper Functions
 def inch_to_point(inch: float) -> float:
-    """
-    Convert inches to points, where 1 inch equals 72 points.
+    """Convert inches to points, where 1 inch equals 72 points.
 
     Args:
         inch (float): Length in inches.
@@ -29,8 +28,7 @@ def inch_to_point(inch: float) -> float:
 
 
 def inches_to_points(inches: List[float]) -> List[float]:
-    """
-    Convert a list of lengths in inches to points using the inch_to_point function.
+    """Convert a list of lengths in inches to points using the inch_to_point function.
 
     Args:
         inches (List[float]): List of lengths in inches.
@@ -44,8 +42,7 @@ def inches_to_points(inches: List[float]) -> List[float]:
 def build_table_measurement(
     measurement: Dict[str, Any], section: str, table: str
 ) -> List[float]:
-    """
-    Build table measurements for a specified section and table based on a measurement dictionary.
+    """Build table measurements for a specified section and table based on a measurement dictionary.
 
     Args:
         measurement (Dict[str, Any]): A dictionary containing measurement values.
@@ -66,8 +63,7 @@ def build_table_measurement(
 def build_table_measurements(
     measurements: Dict[str, Any], section: str
 ) -> List[List[float]]:
-    """
-    Build table measurements for both left and right tables in a specified section
+    """Build table measurements for both left and right tables in a specified section
     based on a measurement dictionary.
 
     Args:
