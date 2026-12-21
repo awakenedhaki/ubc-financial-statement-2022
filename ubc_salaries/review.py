@@ -1,39 +1,30 @@
-# Loading Packages
+"""Record manual decisions on the linkage review queue.
+
+Decisions are appended to `LINK_DECISIONS`, one row per decision:
+
+- "match": the remuneration row is this directory entry.
+- "no_match": this directory entry is not the person. With a blank directory_id
+  it means none of the candidates are.
+- "unsure": with a blank directory_id, set the person aside without linking.
+
+The decisions file is tracked in git and is the source of truth: it overrides
+automatic links, and people with a decision leave the queue on the next
+`make link`. Decisions are keyed on the stable ids, so they survive re-runs.
+"""
+
 import click
 import pandas as pd
 
 from pathlib import Path
 
-# Constants
-REVIEW_QUEUE = Path.cwd() / "data" / "tmp" / "review_queue.csv"
-DECISIONS = Path.cwd() / "data" / "manual" / "link_decisions.csv"
-DECISION_COLUMNS = [
-    "remuneration_id",
-    "directory_id",
-    "decision",
-    "rem_name",
-    "dir_name",
-    "note",
-]
+from ubc_salaries.linkage import DECISION_COLUMNS, load_decisions
+from ubc_salaries.paths import LINK_DECISIONS, REVIEW_QUEUE
+
 VALID_DECISIONS = {"match", "no_match", "unsure"}
 
 
-# Helper Functions
-def load_decisions():
-    """
-    Load the manual decisions recorded so far.
-
-    Returns:
-        pd.DataFrame: Decisions, empty if none have been recorded.
-    """
-    if not DECISIONS.exists():
-        return pd.DataFrame(columns=DECISION_COLUMNS)
-    return pd.read_csv(DECISIONS, dtype=str).fillna("")
-
-
 def append_decisions(rows):
-    """
-    Append decisions to the decisions file, keeping the latest per pair.
+    """Append decisions to the decisions file, keeping the latest per pair.
 
     Args:
         rows (list[dict]): Decisions with the keys in DECISION_COLUMNS.
@@ -45,17 +36,12 @@ def append_decisions(rows):
     decisions = decisions.drop_duplicates(
         ["remuneration_id", "directory_id"], keep="last"
     )
-    DECISIONS.parent.mkdir(parents=True, exist_ok=True)
-    decisions.to_csv(DECISIONS, index=False)
+    LINK_DECISIONS.parent.mkdir(parents=True, exist_ok=True)
+    decisions.to_csv(LINK_DECISIONS, index=False)
 
 
 def display_candidates(candidates):
-    """
-    Display enumerated directory candidates for one remuneration row.
-
-    Args:
-        candidates (pd.DataFrame): Review queue rows for one remuneration id.
-    """
+    """Print the numbered candidates of one remuneration row."""
     for i, row in enumerate(candidates.itertuples()):
         click.echo(
             message=f"{i}: {row.dir_name} | {row.title} | {row.department} "
@@ -64,12 +50,11 @@ def display_candidates(candidates):
 
 
 def review_interactively(queue):
-    """
-    Prompt for a decision on each remuneration row in the review queue.
+    """Prompt for a decision on each remuneration row in the review queue.
 
     The user picks the index of the matching directory entry, -1 for no match,
     -2 if unsure, or -3 to stop. Each decision is saved immediately, so the
-    review can be resumed after rerunning scripts/process/link_names.py.
+    review can be resumed after rerunning `make link`.
 
     Args:
         queue (pd.DataFrame): Review queue.
@@ -117,8 +102,10 @@ def review_interactively(queue):
 
 
 def ingest_sheet(path):
-    """
-    Record the decisions filled into the 'decision' column of a review sheet.
+    """Record the decisions typed into the 'decision' column of a review sheet.
+
+    Rows with a blank decision are ignored, so a partly filled sheet can be
+    ingested and finished later.
 
     Args:
         path (Path): Review queue CSV edited in a spreadsheet.
@@ -133,23 +120,18 @@ def ingest_sheet(path):
             f"use one of {sorted(VALID_DECISIONS)}"
         )
     append_decisions(filled[DECISION_COLUMNS].to_dict("records"))
-    click.echo(message=f"Recorded {len(filled)} decisions in {DECISIONS}")
+    click.echo(message=f"Recorded {len(filled)} decisions in {LINK_DECISIONS}")
 
 
-# Main Function
-@click.command()
-@click.option(
-    "--from-sheet",
-    type=click.Path(exists=True, path_type=Path),
-    help="Ingest decisions typed into the 'decision' column of a review queue CSV.",
-)
-def main(from_sheet):
+def run(from_sheet=None, review_queue=REVIEW_QUEUE):
+    """Review the queue interactively, or ingest decisions from an edited sheet.
+
+    Args:
+        from_sheet (Path | None): Review queue CSV with a filled 'decision' column.
+        review_queue (Path): Review queue written by the linkage step.
+    """
     if from_sheet:
         ingest_sheet(from_sheet)
         return
     click.clear()
-    review_interactively(pd.read_csv(REVIEW_QUEUE))
-
-
-if __name__ == "__main__":
-    main()
+    review_interactively(pd.read_csv(review_queue))

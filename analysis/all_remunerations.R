@@ -1,30 +1,30 @@
-# Loading Libraries ============================================================
+# Distribution of all FY22 remunerations.
+#
+# Reads data/processed/all_remunerations.csv and writes the histogram and the
+# first-digit (Benford) plot to figures/. Run with `make figures`.
+
 library(here)
 library(scales)
 library(tidyverse)
 
-# Setting ggplot2 defaults =====================================================
 update_geom_defaults("bar", list(color = "black", fill = "salmon"))
 theme_set(theme_minimal())
 
-# Constants ====================================================================
 DATA <- here("data", "processed")
 
-# Loading Data =================================================================
 remunerations <- read_csv(here(DATA, "all_remunerations.csv"))
 
-# Visualizations ===============================================================
-# # Top 10 Remunerations
+# Top 10 remunerations (printed to the console)
 remunerations %>%
   arrange(desc(remuneration)) %>%
   head(n = 10)
 
-# # Top 10 Expenses
+# Top 10 expenses (printed to the console)
 remunerations %>%
   arrange(desc(expenses)) %>%
   head(n = 10)
 
-# # Distribution of Remuneration
+# Histogram of remunerations, with a line at the median
 remuneration_histogram <- remunerations %>%
   ggplot(aes(x = remuneration)) +
   geom_histogram() +
@@ -39,7 +39,8 @@ ggsave(
   width = 10, height = 4, units = "in", scale = 1, dpi = 300
 )
 
-# # Benford's Law
+# Share of remunerations by first digit (Benford's law). Only amounts above
+# 75,000 CAD are published, so digits 7-9 and 1 are over-represented by design.
 benford <- remunerations %>%
   mutate(remuneration = str_extract(remuneration, pattern = boundary("character"))) %>%
   count(first_digit = remuneration) %>%

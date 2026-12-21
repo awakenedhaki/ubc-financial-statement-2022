@@ -1,11 +1,8 @@
-import sys
-from pathlib import Path
+"""Name parsing on real formats found in the directory and remuneration table."""
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parents[1] / "scripts" / "process"))
-
-from name_normalization import (  # noqa: E402
+from ubc_salaries.names import (
     ParsedName,
     parse_directory_name,
     parse_remuneration_name,
@@ -31,6 +28,7 @@ from name_normalization import (  # noqa: E402
     ],
 )
 def test_directory_first_reading(raw_name, surname, given):
+    """The expected (surname, given) split is among the readings of the name."""
     readings = parse_directory_name(raw_name)
     assert ParsedName(surname, given) in [
         ParsedName(r.surname, r.given) for r in readings

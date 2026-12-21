@@ -1,4 +1,21 @@
-# Loading Libraries
+"""Parse names from both sources into comparable surname and given-name tokens.
+
+The remuneration table always prints "Surname, Given Names", so its names only
+need normalizing. The directory has no consistent format, for example:
+
+    "Abelló, Dr. Juan"            "Dr Robert A Adams"
+    "Adams Dr Robert L D"         "Kogila Adam-moodley"
+    "Freeman, Dr. Roger, D."      "METZER DAVID"
+    "Glick, Dr Frederick P (Ned)" "Dr Rafeef Garbi (née Abugharbieh)"
+
+so a directory name is parsed into every plausible reading and the linkage step
+keeps whichever reading matches best.
+
+Normalization fixes mojibake, strips accents and casefolds, and drops honorifics
+and degrees, so "Dr. Matías Salibián-barrera" and "Salibian-Barrera, Matias"
+compare equal.
+"""
+
 import re
 import unicodedata
 
@@ -7,17 +24,23 @@ from typing import List, Tuple
 
 from ftfy import fix_text
 
-# Constants
 HONORIFICS = {"dr", "prof", "professor", "mr", "mrs", "ms", "miss", "mx"}
 SUFFIXES = {"phd", "md", "jr", "sr", "ii", "iii", "iv", "frcpc", "frcsc", "msc"}
+# Parentheticals starting with these hold a former surname: "(née Abugharbieh)"
 MAIDEN_NAME_MARKERS = {"nee", "née", "born"}
+# Parentheticals containing these are employment notes, not names: "(on Leave)"
 STATUS_WORDS = {"leave", "retired", "emeritus", "emerita", "deceased", "sabbatical"}
+# Longest surname tried when the order of a name is ambiguous
 MAX_SURNAME_TOKENS = 3
 
 
 @dataclass(frozen=True)
 class ParsedName:
-    """A name split into normalized surname and given name tokens."""
+    """A name split into normalized surname and given-name tokens.
+
+    `nicknames` holds names given in parentheses in the directory, e.g. "ned" in
+    "Glick, Dr Frederick P (Ned)", which are matched like first names.
+    """
 
     surname: Tuple[str, ...]
     given: Tuple[str, ...]
@@ -25,23 +48,16 @@ class ParsedName:
 
     @property
     def surname_key(self) -> str:
+        """Surname without spaces, so "abu laban" and "abulaban" compare equal."""
         return "".join(self.surname)
 
-    @property
-    def first_given(self) -> str:
-        return self.given[0] if self.given else ""
 
-    @property
-    def key(self) -> str:
-        return f"{self.surname_key}|{self.first_given}"
-
-
-# Helper Functions
 def normalize_text(string: str) -> str:
     """Fix mojibake, strip accents, casefold, and unify punctuation.
 
     Periods and hyphens become spaces so that "C.Y." and "Abu-Laban" split into
-    tokens; apostrophes are dropped so "O'Connor" becomes "oconnor".
+    tokens; apostrophes are dropped so "O'Connor" becomes "oconnor". Commas are
+    kept because they mark where the surname ends.
 
     Args:
         string (str): Raw name text.
@@ -60,14 +76,7 @@ def normalize_text(string: str) -> str:
 
 
 def tokenize(string: str) -> List[str]:
-    """Normalize a name fragment and drop honorific and suffix tokens.
-
-    Args:
-        string (str): Name fragment.
-
-    Returns:
-        List[str]: Remaining name tokens.
-    """
+    """Normalize a name fragment into tokens, without honorifics or degrees."""
     tokens = normalize_text(string).replace(",", " ").split()
     return [t for t in tokens if t not in HONORIFICS and t not in SUFFIXES]
 
@@ -98,6 +107,7 @@ def split_parentheticals(string: str) -> Tuple[str, List[str], List[str]]:
 
 
 def is_honorific(token: str) -> bool:
+    """Whether a raw token is an honorific such as "Dr." or "Ms"."""
     return token.rstrip(".").casefold() in HONORIFICS
 
 
@@ -125,15 +135,7 @@ def surname_splits(tokens: List[str]) -> List[Tuple[List[str], List[str]]]:
 
 
 def parse_remuneration_name(surname: str, given_name: str) -> ParsedName:
-    """Parse a name from the remuneration table, already split on ", ".
-
-    Args:
-        surname (str): Surname column.
-        given_name (str): Given name column.
-
-    Returns:
-        ParsedName: Parsed name.
-    """
+    """Parse a remuneration name, already split into surname and given names."""
     return ParsedName(tuple(tokenize(surname)), tuple(tokenize(given_name)))
 
 
@@ -162,6 +164,8 @@ def parse_directory_name(raw_name: str) -> List[ParsedName]:
     raw_tokens = name.split()
     honorific_positions = [i for i, t in enumerate(raw_tokens) if is_honorific(t)]
 
+    # An honorific before the first comma means surname-first, even when a comma
+    # follows: in "Shaw Dr Christopher, A." the comma precedes an initial
     comma_position = next(
         (i for i, t in enumerate(raw_tokens) if "," in t), len(raw_tokens)
     )

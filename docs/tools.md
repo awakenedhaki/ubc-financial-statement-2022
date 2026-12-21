@@ -2,12 +2,14 @@ Platform: aarch64-apple-darwin20 (64-bit)
 
 | Tool           | Version       | Purpose                          | Docs                                                   |
 |----------------|---------------|----------------------------------|--------------------------------------------------------|
-| Python         | 3.9.13        | Data wrangling and web scraping  | https://docs.python.org/release/3.9.13/                |
+| Python         | >=3.11        | Data wrangling                   | https://docs.python.org/3/                             |
 | R              | 4.3.1         | Data wrangling and visualization | https://docs.posit.co/resources/snippets/r-versions/   |
-| click          | 8.1.3         | Command line interface builder   | https://click.palletsprojects.com/en/8.1.x/            |
+| click          | 8.5.0         | Command line interface builder   | https://click.palletsprojects.com/en/8.1.x/            |
 | pandas         | 3.1.1         | Data wrangling                   | https://pandas.pydata.org/docs/index.html              |
 | rapidfuzz      | 3.14.6        | Fuzzy string matching            | https://rapidfuzz.github.io/RapidFuzz/                 |
 | ftfy           | 6.3.1         | Mojibake repair                  | https://ftfy.readthedocs.io/                           |
+| tabula-py      | 2.10.0        | PDF table extraction (needs Java) | https://tabula-py.readthedocs.io/                     |
+| pytest         | 9.2.0         | Testing                          | https://docs.pytest.org/                               |
 | pdftools       | 3.3.3         | Text extraction                  | https://docs.ropensci.org/pdftools/                    |
 | poppler        | 22.02.0       | Text extraction                  | https://gitlab.freedesktop.org/poppler/poppler         |
 | janitor        | 2.2.0         | Data cleaning                    | https://sfirke.github.io/janitor/index.html            |
